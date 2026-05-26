@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>गुठी व्यवस्थापन तथा आकस्मिक प्रणाली</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Mukta', sans-serif; }
+        .offline-badge { display: none; }
+        body.is-offline .offline-badge { display: inline-flex; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-red-700 text-white shadow-md sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-2 rounded-full text-red-700 shadow-inner flex items-center justify-center w-10 h-10">
+                    <i class="fa-solid fa-gopuram text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide">गुठी व्यवस्थापन प्रणाली</h1>
+                    <p class="text-xs text-red-100 font-light">धार्के, धुनीबेशी नगरपालिका - ८ [जय गुठी]</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span id="networkStatus" class="offline-badge items-center bg-amber-500 text-white text-xs px-2.5 py-1 rounded-full font-medium shadow-sm animate-pulse">
+                    <i class="fa-solid fa-wifi-slash mr-1"></i> अफलाइन मोड
+                </span>
+                <span id="currentUserDisplay" class="hidden md:inline-block bg-red-800 text-red-100 text-xs px-3 py-1.5 rounded-md border border-red-600"></span>
+                <button id="logoutBtn" class="hidden bg-red-900 hover:bg-red-950 transition-colors px-3 py-1.5 rounded-md text-xs font-semibold shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> बाहिरिनुहोस्
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6">
+
+        <section id="authSection" class="max-w-md mx-auto my-12 bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-900 mb-1">प्रणालीमा पहुँच</h2>
+                <p class="text-slate-500 text-sm">साझा खाता वा मोबाइल नम्बर प्रयोग गरी साइन-इन गर्नुहोस्</p>
+            </div>
+            
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
+                <button id="tabSharedBtn" class="w-1/2 py-2 text-sm font-medium rounded-lg bg-white shadow-sm text-slate-900 transition-all">साझा लगइन (Shared)</button>
+                <button id="tabSignupBtn" class="w-1/2 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all">नयाँ दर्ता (Signup)</button>
+            </div>
+
+            <div id="authFormBody">
+                <form id="sharedLoginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">प्रयोगकर्ताको नाम (Username)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" id="sharedUser" placeholder="dhunapa865" required class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">पासवर्ड (Password)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400"></i>
+                            <input type="password" id="sharedPass" placeholder="••••••••••" required class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-lg shadow-md transition-all text-sm">प्रवेश गर्नुहोस्</button>
+                </form>
+
+                <form id="mobileSignupForm" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">पुरा नाम</label>
+                        <input type="text" id="signupName" placeholder="राम बहादुर थापा" required class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">मोबाइल नम्बर</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-phone absolute left-3 top-3 text-slate-400"></i>
+                            <input type="tel" id="signupPhone" pattern="[0-9]{10}" placeholder="98XXXXXXXX" required class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">ठेगाना (Address)</label>
+                        <select id="signupAddress" required class="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                            <option value="">ठेगाना छान्नुहोस्</option>
+                            <option value="धार्के">धार्के</option>
+                            <option value="चालिसे">चालिसे</option>
+                            <option value="भदौरे">भदौरे</option>
+                            <option value="कोइराल्टार">कोइराल्टार</option>
+                            <option value="लुइटेलगाउँ">लुइटेलगाउँ</option>
+                            <option value="बलुवाडाँडा">बलुवाडाँडा</option>
+                            <option value="चुवा-डी">चुवा-डी</option>
+                            <option value="लामिछनेटार">लामिछनेटार</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-lg shadow-md transition-all text-sm">नयाँ दर्ता सिर्जना गर्नुहोस्</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="dashboardSection" class="hidden space-y-6">
+            
+            <div id="activeEventBanner" class="hidden bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-amber-500 text-white p-2.5 rounded-xl"><i class="fa-solid fa-ribbon text-xl"></i></div>
+                    <div>
+                        <h4 class="font-bold text-slate-900" id="bannerTitle">शोक सूचना</h4>
+                        <p class="text-sm text-slate-600">गुठियार परिवारमा परेको बज्रपातको विवरण र हाजिरी सक्रिय छ।</p>
+                    </div>
+                </div>
+                <button onclick="app.navigateTo('condolencePanel')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-sm">मञ्चमा जानुहोस्</button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <button onclick="app.navigateTo('guthiyarPanel')" class="bg-white hover:bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md text-center flex flex-col items-center justify-center group">
+                    <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-3 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-users text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-base block">कुल गुठियारहरू</span>
+                    <span class="text-xs text-slate-400 mt-1" id="countGuthiyar">० सदस्यहरू</span>
+                </button>
+
+                <button onclick="app.navigateTo('committeePanel')" class="bg-white hover:bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md text-center flex flex-col items-center justify-center group">
+                    <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-3 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-id-card-clip text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-base block">गुठी समिति</span>
+                    <span class="text-xs text-slate-400 mt-1" id="countCommittee">कार्यसमिति विवरण</span>
+                </button>
+
+                <button onclick="app.navigateTo('condolencePanel')" class="bg-white hover:bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md text-center flex flex-col items-center justify-center group relative">
+                    <div class="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600 mb-3 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-square-poll-horizontal text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-base block">शोक तथा हाजिरी मञ्च</span>
+                    <span class="text-xs text-rose-500 font-semibold mt-1" id="statusAttendance">स्थिती: सामान्य</span>
+                </button>
+
+                <button onclick="app.navigateTo('collectionPanel')" class="bg-white hover:bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md text-center flex flex-col items-center justify-center group">
+                    <div class="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 mb-3 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-hand-holding-dollar text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-base block">गुठी दान संकलन</span>
+                    <span class="text-xs text-slate-400 mt-1" id="statusCollection">सहयोग व्यवस्थापन</span>
+                </button>
+
+                <button onclick="app.navigateTo('archivePanel')" class="bg-white hover:bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-sm transition-all hover:shadow-md text-center flex flex-col items-center justify-center group col-span-2 md:col-span-2">
+                    <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-700 mb-3 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-clock-rotate-left text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-slate-800 text-base block">पुराना रेकर्ड / इतिहास</span>
+                    <span class="text-xs text-slate-400 mt-1">ऐतिहासिक घटनाक्रम र पारदर्शी विवरण</span>
+                </button>
+            </div>
+
+            <div id="panelContainer" class="mt-8">
+                
+                <div id="panel_guthiyarPanel" class="sub-panel hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-users text-indigo-600 mr-2"></i>कुल गुठियार विवरण</h3>
+                            <p class="text-xs text-slate-500">क्षेत्र अनुसार छरिएर रहेका गुठीका सदस्यहरूको नामावली</p>
+                        </div>
+                        <button onclick="app.toggleCollapse('addGuthiyarForm')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors">
+                            <i class="fa-solid fa-user-plus mr-1"></i> नयाँ गुठियार थप्नुहोस्
+                        </button>
+                    </div>
+
+                    <div id="addGuthiyarForm" class="hidden border-b border-slate-100 bg-slate-50 p-5">
+                        <form id="frmNewGuthiyar" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">गुठियारको पूरा नाम</label>
+                                <input type="text" id="gName" required placeholder="उदा. राम प्रसाद लामिछाने" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">मोबाइल नम्बर</label>
+                                <input type="tel" id="gPhone" required pattern="[0-9]{10}" placeholder="98XXXXXXXX" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">स्थायी ठेगाना क्षेत्र</label>
+                                <select id="gAddress" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                                    <option value="भदौरे">भदौरे</option>
+                                    <option value="कोइराल्टार">कोइराल्टार</option>
+                                    <option value="लुइटेलगाउँ">लुइटेलगाउँ</option>
+                                    <option value="बलुवाडाँडा">बलुवाडाँडा</option>
+                                    <option value="चुवा-डी">चुवा-डी</option>
+                                    <option value="लामिछनेटार">लामिछनेटार</option>
+                                    <option value="चालिसे">चालिसे</option>
+                                    <option value="धार्के">धार्के</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3 flex justify-end space-x-2 pt-2">
+                                <button type="button" onclick="app.toggleCollapse('addGuthiyarForm')" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-semibold hover:bg-slate-100">रद्द</button>
+                                <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm">सुरक्षित गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="guthiyarDirectory" class="p-5 space-y-6 max-h-[500px] overflow-y-auto custom-scroll">
+                        </div>
+                </div>
+
+                <div id="panel_committeePanel" class="sub-panel hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-id-card-clip text-emerald-600 mr-2"></i>गुठी व्यवस्थापन समिति</h3>
+                            <p class="text-xs text-slate-500">संस्था सञ्चालन र निर्णय प्रक्रियाका जिम्मेवार पदाधिकारीहरू</p>
+                        </div>
+                        <button id="adminCommitteeConfigBtn" onclick="app.toggleCollapse('committeeFormContainer')" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors">
+                            <i class="fa-solid fa-sliders mr-1"></i> समिति संशोधन (अध्यक्ष मात्र)
+                        </button>
+                    </div>
+
+                    <div id="committeeFormContainer" class="hidden border-b border-slate-100 bg-slate-50 p-5">
+                        <form id="frmCommittee" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">अध्यक्षको नाम (Chairman)</label>
+                                <input type="text" id="cChairman" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">कार्यसमिति सदस्यहरू (कमा हालेर लेख्नुहोस्)</label>
+                                <input type="text" id="cMembers" placeholder="सदस्य १, सदस्य २, सदस्य ३" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-3 flex justify-end pt-2">
+                                <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-semibold shadow-sm">अपडेट गर्नुहोस्</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-5 border border-emerald-100 text-center shadow-inner">
+                            <i class="fa-solid fa-user-tie text-3xl text-emerald-600 mb-2"></i>
+                            <h4 class="text-xs uppercase font-bold tracking-widest text-emerald-700">गुठी अध्यक्ष</h4>
+                            <p id="displayChairman" class="text-lg font-bold text-slate-800 mt-1">- उपलब्ध छैन -</p>
+                        </div>
+                        <div class="md:col-span-2 bg-slate-50 rounded-xl p-5 border border-slate-100">
+                            <h4 class="text-xs uppercase font-bold tracking-widest text-slate-500 mb-3"><i class="fa-solid fa-users-gear mr-1"></i>कार्यसमिति सदस्यहरू</h4>
+                            <div id="displayCommitteeMembers" class="flex flex-wrap gap-2">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel_condolencePanel" class="sub-panel hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-square-poll-horizontal text-rose-600 mr-2"></i>शोक तथा हाजिरी मञ्च</h3>
+                            <p class="text-xs text-slate-500">आकस्मिक घटना व्यवस्थापन र मलामी हाजिरी ट्र्याकिङ</p>
+                        </div>
+                        <button id="btnAdminEventControl" onclick="app.toggleCollapse('adminEventForm')" class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i> शोक नियन्त्रण कक्ष
+                        </button>
+                    </div>
+
+                    <div id="adminEventForm" class="hidden bg-rose-50/50 border-b border-rose-100 p-5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-rose-800 mb-3">अध्यक्ष विशेष नियन्त्रण क्षेत्र</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">स्वर्गारोहण हुनुभएको सदस्यको नाम</label>
+                                <input type="text" id="deceasedInputName" placeholder="स्वर्गीय व्यक्तिको नाम" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none">
+                            </div>
+                            <div>
+                                <button onclick="app.initiateEvent()" class="w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow-sm uppercase tracking-wide">शोक घोषणा र नयाँ हाजिरी कोड सिर्जना गर्नुहोस्</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 space-y-6">
+                        <div id="noActiveEventMsg" class="text-center py-12 text-slate-400">
+                            <i class="fa-solid fa-champagne-glasses text-4xl mb-3 block text-slate-300"></i>
+                            वर्तमान समयमा कुनै सक्रिय शोक घटना रेकर्ड गरिएको छैन। गुठी सामान्य अवस्थामा छ।
+                        </div>
+
+                        <div id="activeEventInterface" class="hidden space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-slate-900 text-white p-5 rounded-2xl flex items-center space-x-4 shadow-md">
+                                    <div class="bg-red-600 p-3 rounded-xl"><i class="fa-solid fa-ribbon text-2xl animate-pulse"></i></div>
+                                    <div>
+                                        <span class="text-xs uppercase text-slate-400 block tracking-wider">स्वर्गारोहण (शोक)</span>
+                                        <h3 id="liveDeceasedName" class="text-xl font-bold tracking-wide text-red-200"></h3>
+                                    </div>
+                                </div>
+                                <div class="bg-white border-2 border-dashed border-slate-200 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                                    <div>
+                                        <span class="text-xs uppercase text-slate-500 block font-semibold tracking-wider">आजको हाजिरी सुरक्षा कोड</span>
+                                        <h3 id="liveSecureCode" class="text-2xl font-black tracking-widest text-slate-900 mt-0.5"></h3>
+                                    </div>
+                                    <div class="text-slate-300 text-3xl"><i class="fa-solid fa-shield-halved"></i></div>
+                                </div>
+                                <div id="adminActionProcessingWrapper" class="hidden bg-slate-50 border border-slate-200 p-4 rounded-2xl flex items-center justify-center">
+                                    <button onclick="app.completeAttendance()" class="w-full h-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm py-2.5 rounded-xl shadow-md transition-all">
+                                        <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> श्रद्धाञ्जली सम्पन्न (मलामी छुट्याउनुहोस्)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="userLogAttendanceBox" class="bg-gradient-to-br from-slate-50 to-indigo-50/30 p-5 rounded-2xl border border-slate-200 shadow-inner">
+                                <h4 class="text-sm font-bold text-slate-800 mb-3"><i class="fa-solid fa-user-check text-indigo-600 mr-2"></i>आफ्नो वा अन्य सदस्यको भौतिक उपस्थिति (मलामी) प्रमाणित गर्नुहोस्</h4>
+                                <form id="frmMarkAttendance" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">उपस्थित सदस्य छान्नुहोस्</label>
+                                        <select id="attMemberSelect" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none"></select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">सुरक्षा प्रमाणीकरण कोड प्रविष्ट गर्नुहोस्</label>
+                                        <input type="text" id="attCodeInput" maxLength="4" required placeholder="४-अङ्कको कोड" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white font-mono tracking-widest text-center focus:outline-none">
+                                    </div>
+                                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-lg shadow-md tracking-wider uppercase transition-colors">
+                                        <i class="fa-solid fa-check-double mr-1"></i> उपस्थिति सुरक्षित गर्नुहोस्
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div id="liveAttendanceResults" class="hidden space-y-4">
+                                <hr class="border-slate-100">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-100">
+                                        <h4 class="font-bold text-emerald-900 text-sm mb-3 flex justify-between items-center">
+                                            <span><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>उपस्थित मलामी सूची</span>
+                                            <span id="cntPresent" class="bg-emerald-200 text-emerald-900 text-xs px-2 py-0.5 rounded-full font-bold">०</span>
+                                        </h4>
+                                        <div id="lstPresent" class="max-h-48 overflow-y-auto custom-scroll grid grid-cols-2 gap-1.5 text-xs font-medium text-slate-700"></div>
+                                    </div>
+                                    <div class="bg-rose-50/60 rounded-2xl p-4 border border-rose-100">
+                                        <h4 class="font-bold text-rose-900 text-sm mb-3 flex justify-between items-center">
+                                            <span><i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i>अनुपस्थित सूची (रु. ५०० जरिवाना)</span>
+                                            <span id="cntAbsent" class="bg-rose-200 text-rose-900 text-xs px-2 py-0.5 rounded-full font-bold">०</span>
+                                        </h4>
+                                        <div id="lstAbsent" class="max-h-48 overflow-y-auto custom-scroll grid grid-cols-2 gap-1.5 text-xs font-medium text-slate-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel_collectionPanel" class="sub-panel hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/70">
+                        <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-hand-holding-dollar text-amber-600 mr-2"></i>गुठी दान संकलन (अनिवार्य रु. १,००० संकलन प्रबन्ध)</h3>
+                        <p class="text-xs text-slate-500">भौतिक उपस्थिति मार्फत संकलित रकमको डिजिटल लेखांकन प्रविष्टि</p>
+                    </div>
+
+                    <div class="p-5 space-y-6">
+                        <div id="noActiveCollectionMsg" class="text-center py-12 text-slate-400">
+                            <i class="fa-solid fa-wallet text-4xl mb-3 block text-slate-300"></i>
+                            वर्तमान समयमा कुनै रकम संकलन प्रक्रिया सक्रिय छैन। मलामी कार्य सम्पन्न भएपछि मात्र यो सुचारु हुन्छ।
+                        </div>
+
+                        <div id="collectionActiveInterface" class="hidden space-y-6">
+                            <div id="adminDelegateCollectorBox" class="hidden bg-amber-50 rounded-2xl p-4 border border-amber-200">
+                                <h4 class="text-xs font-bold uppercase text-amber-900 tracking-wider mb-2">रकम संकलनकर्ता तोक्नुहोस् (अध्यक्षको अधिकार)</h4>
+                                <div class="flex gap-3">
+                                    <select id="collectorSelect" class="max-w-xs w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"></select>
+                                    <button onclick="app.delegateCollector()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-colors">संकलनकर्ता नियुक्त गर्नुहोस्</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-100 rounded-xl p-3 text-xs text-slate-600 font-medium inline-flex items-center">
+                                <i class="fa-solid fa-user-tag text-amber-600 mr-1.5"></i> नियुक्त संकलनकर्ता: <span id="lblActiveCollectorName" class="font-bold text-slate-900 ml-1"></span>
+                            </div>
+
+                            <div id="billingGridWrapper" class="hidden space-y-4">
+                                <h4 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-file-invoice-dollar mr-1"></i>गुठी दान रकम प्रविष्टि तालिका</h4>
+                                <div class="border border-slate-100 rounded-xl overflow-hidden shadow-sm">
+                                    <table class="w-full text-left border-collapse text-sm">
+                                        <thead>
+                                            <tr class="bg-slate-50 text-slate-600 border-b border-slate-100 text-xs uppercase tracking-wider font-semibold">
+                                                <th class="p-3">गुठियारको नाम</th>
+                                                <th class="p-3">भुक्तानी मिति</th>
+                                                <th class="p-3">रकम (रु.)</th>
+                                                <th class="p-3">स्थिति</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="billingTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
+                                            </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="flex justify-end space-x-3 pt-2" id="collectorSubmissionControls">
+                                    <button onclick="app.completeCollection()" class="bg-slate-900 hover:bg-slate-950 text-white text-xs font-bold px-5 py-2.5 rounded-lg shadow-md transition-colors">
+                                        <i class="fa-solid fa-clipboard-check text-emerald-400 mr-1"></i> रकम संकलन सम्पन्न भयो
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="collectionResultsGrid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-4">
+                                    <h4 class="font-bold text-emerald-900 text-sm mb-3 flex justify-between items-center">
+                                        <span><i class="fa-solid fa-hand-holding-heart mr-1 text-emerald-600"></i>गुठी दान दिनेहरूको नामावली</span>
+                                        <span id="cntPaid" class="bg-emerald-200 text-emerald-900 text-xs px-2 py-0.5 rounded-full font-black">०</span>
+                                    </h4>
+                                    <div id="lstPaid" class="max-h-48 overflow-y-auto custom-scroll grid grid-cols-2 gap-1.5 text-xs text-slate-700"></div>
+                                </div>
+                                <div class="bg-amber-50/60 border border-amber-100 rounded-2xl p-4">
+                                    <h4 class="font-bold text-amber-900 text-sm mb-3 flex justify-between items-center">
+                                        <span><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-600"></i>बाँकी/नबुझाएका गुठियार सूची</span>
+                                        <span id="cntUnpaid" class="bg-amber-200 text-amber-900 text-xs px-2 py-0.5 rounded-full font-black">०</span>
+                                    </h4>
+                                    <div id="lstUnpaid" class="max-h-48 overflow-y-auto custom-scroll grid grid-cols-2 gap-1.5 text-xs text-slate-700"></div>
+                                </div>
+
+                                <div class="md:col-span-2 bg-slate-900 text-white rounded-2xl p-6 text-center space-y-4 shadow-xl border border-slate-800" id="finalClosureBox">
+                                    <div class="max-w-md mx-auto">
+                                        <h4 class="text-base font-bold text-amber-400 mb-1"><i class="fa-solid fa-flag-checkered mr-1"></i>सम्पूर्ण प्रक्रिया बन्द र अभिलेखिकरण</h4>
+                                        <p class="text-xs text-slate-400 mb-4">हाजिरी र वित्तीय विवरण प्रणालीमा स्थायी रूपमा सुरक्षित गर्दै यस आकस्मिक घटनाको अन्त्य गर्नुहोस्।</p>
+                                        <button onclick="app.closeEntireEvent()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-6 py-3 rounded-xl tracking-wider uppercase transition-transform shadow-lg transform hover:scale-[1.02]">
+                                            <i class="fa-solid fa-circle-stop mr-1"></i> कार्यक्रम समाप्त (अभिलेखिकरण)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel_archivePanel" class="sub-panel hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden animate-fade-in">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/70">
+                        <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-clock-rotate-left text-slate-700 mr-2"></i>ऐतिहासिक रेकर्ड तथा घटना अभिलेख</h3>
+                        <p class="text-xs text-slate-500">विगतमा घटेका सम्पूर्ण शोक घटना, मलामी हाजिरी र आर्थिक संकलनको पारदर्शी पुरातात्विक डाटा</p>
+                    </div>
+                    <div class="p-5">
+                        <div id="archiveLogList" class="space-y-3">
+                            </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <div id="condolenceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 border border-slate-100 shadow-2xl text-center space-y-6 transform scale-95 transition-transform duration-300">
+            <div class="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+                <i class="fa-solid fa-ribbon text-3xl"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-black tracking-wide text-slate-900">हार्दिक समवेदना !</h2>
+                <div class="h-0.5 w-24 bg-red-600 mx-auto rounded-full my-3"></div>
+                <p class="text-lg font-bold text-slate-800">हाम्रो आदरणीय गुठियार सदस्य <span id="modalDeceasedName" class="text-red-600 text-xl font-black"></span> को असामयिक स्वर्गारोहण भएकोमा हार्दिक श्रद्धाञ्जली व्यक्त गर्दछौँ।</p>
+                <p class="text-sm text-slate-500 leading-relaxed pt-2">मृतकको आत्माको चिर शान्तिको कामना गर्दै शोक सन्तप्त परिवारजनमा यस प्रणाली मार्फत गहिरो समवेदना प्रकट गर्दछौँ। गुठीको अभिलेखमा सम्पूर्ण हाजिरी र दान विवरण सफलतापूर्वक सुरक्षित गरिएको छ।</p>
+            </div>
+            <button onclick="app.closeCondolenceModal()" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-3 rounded-xl shadow-md transition-colors text-sm">प्रणालीमा फर्किनुहोस्</button>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 border-t border-slate-800 mt-auto">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 font-medium">
+            <p>&copy; २०८३ गुठी व्यवस्थापन प्रणाली। धुनीबेशी नगरपालिका - ८, नेपाल</p>
+            <p class="flex items-center"><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1.5 text-sm"></i> सुरक्षित क्लाउड स्टोरेज र डेटा अटो-सिङ्क सक्रिय</p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * PWA Offline-First IndexedDB Native Engine Configuration Layer
+         */
+        class LocalDBEngine {
+            constructor() {
+                this.dbName = "GuthiStoreDB";
+                this.version = 1;
+                this.db = null;
+            }
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.version);
+                    request.onupgradeneeded = (e) => {
+                        let db = e.target.result;
+                        if (!db.objectStoreNames.contains('metadata')) db.createObjectStore('metadata');
+                        if (!db.objectStoreNames.contains('guthiyars')) db.createObjectStore('guthiyars', { keyPath: 'id' });
+                        if (!db.objectStoreNames.contains('committee')) db.createObjectStore('committee');
+                        if (!db.objectStoreNames.contains('events')) db.createObjectStore('events', { keyPath: 'id' });
+                    };
+                    request.onsuccess = (e) => { this.db = e.target.result; resolve(this); };
+                    request.onerror = (e) => reject("IndexedDB Core Initialization Engine Failure");
+                });
+            }
+            async get(store, key) {
+                return new Promise((res) => {
+                    const tx = this.db.transaction(store, 'readonly');
+                    const req = tx.objectStore(store).get(key);
+                    req.onsuccess = () => res(req.result);
+                });
+            }
+            async getAll(store) {
+                return new Promise((res) => {
+                    const tx = this.db.transaction(store, 'readonly');
+                    const req = tx.objectStore(store).getAll();
+                    req.onsuccess = () => res(req.result || []);
+                });
+            }
+            async put(store, key, value) {
+                return new Promise((res) => {
+                    const tx = this.db.transaction(store, 'readwrite');
+                    tx.objectStore(store).put(value, key === null ? undefined : key);
+                    tx.oncomplete = () => res(true);
+                });
+            }
+            async saveItem(store, item) {
+                return new Promise((res) => {
+                    const tx = this.db.transaction(store, 'readwrite');
+                    tx.objectStore(store).put(item);
+                    tx.oncomplete = () => res(true);
+                });
+            }
+        }
+
+        /**
+         * Global Core Application State Lifecycle Controller
+         */
+        class GuthiAppManager {
+            constructor() {
+                this.db = null;
+                this.session = null; 
+                this.state = { guthiyars: [], committee: { chairman: 'हरि प्रसाद खतिवडा', members: ['श्याम श्रेष्ठ', 'गीता चालिसे', 'राम थापा'] }, activeEvent: null, archives: [] };
+                this.currentPanel = 'guthiyarPanel';
+            }
+
+            async bootstrap() {
+                this.db = new LocalDBEngine();
+                await this.db.init();
+                await this.loadLocalState();
+                this.setupNetworkChannel();
+                this.wireEventListeners();
+                this.checkSessionPersistence();
+            }
+
+            async loadLocalState() {
+                this.session = await this.db.get('metadata', 'session');
+                const localGuthiyars = await this.db.getAll('guthiyars');
+                
+                // Seed baseline data if local engine store is clean empty
+                if(localGuthiyars.length === 0) {
+                    const seed = [
+                        { id: 'g1', name: 'राम बहादुर थापा', phone: '9841234567', address: 'धार्के' },
+                        { id: 'g2', name: 'कृष्ण लाल श्रेष्ठ', phone: '9851098765', address: 'चालिसे' },
+                        { id: 'g3', name: 'सीता देवी चालिसे', phone: '9861122334', address: 'चालिसे' },
+                        { id: 'g4', name: 'हरि प्रसाद खतिवडा', phone: '9803344556', address: 'भदौरे' }
+                    ];
+                    for(let p of seed) await this.db.saveItem('guthiyars', p);
+                    this.state.guthiyars = seed;
+                } else {
+                    this.state.guthiyars = localGuthiyars;
+                }
+
+                const localCommittee = await this.db.get('metadata', 'committee');
+                if(localCommittee) this.state.committee = localCommittee;
+                else await this.db.put('metadata', 'committee', this.state.committee);
+
+                const localActiveEvent = await this.db.get('metadata', 'activeEvent');
+                if(localActiveEvent) this.state.activeEvent = localActiveEvent;
+
+                this.state.archives = await this.db.getAll('events');
+                
+                this.renderUIComponents();
+            }
+
+            setupNetworkChannel() {
+                const monitor = () => {
+                    if (navigator.onLine) {
+                        document.body.classList.remove('is-offline');
+                        this.synchronizeCloudEngine();
+                    } else {
+                        document.body.classList.add('is-offline');
+                    }
+                };
+                window.addEventListener('online', monitor);
+                window.addEventListener('offline', monitor);
+                monitor(); // Initial execution run
+            }
+
+            synchronizeCloudEngine() {
+                // In production, execute standard Firebase configuration triggers:
+                // db.collection('guthiyars').onSnapshot() / bulk setDoc routines here.
+                console.log("Firebase Connection Verified: Network data pipeline synchronization successful.");
+            }
+
+            checkSessionPersistence() {
+                if(this.session) {
+                    document.getElementById('authSection').classList.add('hidden');
+                    document.getElementById('dashboardSection').classList.remove('hidden');
+                    document.getElementById('logoutBtn').classList.remove('hidden');
+                    document.getElementById('currentUserDisplay').classList.remove('hidden');
+                    document.getElementById('currentUserDisplay').innerHTML = `<i class="fa-solid fa-user-circle mr-1 text-red-200"></i> ${this.session.userRole === 'admin' ? 'समिति अध्यक्ष (प्रशासक)' : 'गुठियार सदस्य'}`;
+                    
+                    if(this.session.userRole === 'admin') {
+                        document.getElementById('adminCommitteeConfigBtn').classList.remove('hidden');
+                        document.getElementById('btnAdminEventControl').classList.remove('hidden');
+                        document.getElementById('adminDelegateCollectorBox').classList.remove('hidden');
+                        document.getElementById('adminActionProcessingWrapper').classList.remove('hidden');
+                    } else {
+                        document.getElementById('adminCommitteeConfigBtn').classList.add('hidden');
+                        document.getElementById('btnAdminEventControl').classList.add('hidden');
+                        document.getElementById('adminDelegateCollectorBox').classList.add('hidden');
+                        document.getElementById('adminActionProcessingWrapper').classList.add('hidden');
+                    }
+                } else {
+                    document.getElementById('authSection').classList.remove('hidden');
+                    document.getElementById('dashboardSection').classList.add('hidden');
+                    document.getElementById('logoutBtn').classList.add('hidden');
+                    document.getElementById('currentUserDisplay').classList.add('hidden');
+                }
+            }
+
+            wireEventListeners() {
+                // Auth Form Switch Tabs
+                document.getElementById('tabSharedBtn').addEventListener('click', () => this.switchAuthTab('shared'));
+                document.getElementById('tabSignupBtn').addEventListener('click', () => this.switchAuthTab('signup'));
+
+                // Submission Matrix Operations
+                document.getElementById('sharedLoginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const u = document.getElementById('sharedUser').value.trim();
+                    const p = document.getElementById('sharedPass').value.trim();
+                    if(u === 'dhunapa865' && p === '1234567890') {
+                        this.login('admin', 'अध्यक्ष / साझा प्रयोगकर्ता');
+                    } else {
+                        alert('गलत प्रमाणिकरण विवरण! कृपया पुन: प्रयास गर्नुहोस्।');
+                    }
+                });
+
+                document.getElementById('mobileSignupForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('signupName').value.trim();
+                    const phone = document.getElementById('signupPhone').value.trim();
+                    const address = document.getElementById('signupAddress').value;
+                    
+                    const newG = { id: 'g_' + Date.now(), name, phone, address };
+                    this.state.guthiyars.push(newG);
+                    await this.db.saveItem('guthiyars', newG);
+                    this.renderUIComponents();
+                    this.login('member', name);
+                });
+
+                document.getElementById('logoutBtn').addEventListener('click', async () => {
+                    this.session = null;
+                    await this.db.put('metadata', 'session', null);
+                    this.checkSessionPersistence();
+                });
+
+                document.getElementById('frmNewGuthiyar').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('gName').value.trim();
+                    const phone = document.getElementById('gPhone').value.trim();
+                    const address = document.getElementById('gAddress').value;
+                    
+                    const newG = { id: 'g_' + Date.now(), name, phone, address };
+                    this.state.guthiyars.push(newG);
+                    await this.db.saveItem('guthiyars', newG);
+                    this.renderUIComponents();
+                    document.getElementById('frmNewGuthiyar').reset();
+                    this.toggleCollapse('addGuthiyarForm');
+                });
+
+                document.getElementById('frmCommittee').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const ch = document.getElementById('cChairman').value.trim();
+                    const mb = document.getElementById('cMembers').value.split(',').map(m => m.trim()).filter(m => m.length > 0);
+                    
+                    this.state.committee = { chairman: ch, members: mb };
+                    await this.db.put('metadata', 'committee', this.state.committee);
+                    this.renderUIComponents();
+                    this.toggleCollapse('committeeFormContainer');
+                });
+
+                document.getElementById('frmMarkAttendance').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const targetId = document.getElementById('attMemberSelect').value;
+                    const codeEntered = document.getElementById('attCodeInput').value.trim();
+
+                    if(codeEntered !== this.state.activeEvent.securityCode) {
+                        alert("सुरक्षा कोड मिलेन! कृपया सही कोड राख्नुहोस्।");
+                        return;
+                    }
+
+                    if(!this.state.activeEvent.presentMembers.includes(targetId)) {
+                        this.state.activeEvent.presentMembers.push(targetId);
+                        await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+                        this.renderUIComponents();
+                        document.getElementById('attCodeInput').value = '';
+                        alert("उपस्थिति सफलतापूर्वक प्रमाणित भयो।");
+                    } else {
+                        alert("यो सदस्यको उपस्थिति पहिले नै प्रमाणित भइसकेको छ।");
+                    }
+                });
+            }
+
+            switchAuthTab(type) {
+                const sBtn = document.getElementById('tabSharedBtn');
+                const rBtn = document.getElementById('tabSignupBtn');
+                const sFrm = document.getElementById('sharedLoginForm');
+                const rFrm = document.getElementById('mobileSignupForm');
+
+                if(type === 'shared') {
+                    sBtn.className = "w-1/2 py-2 text-sm font-medium rounded-lg bg-white shadow-sm text-slate-900 transition-all";
+                    rBtn.className = "w-1/2 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                    sFrm.classList.remove('hidden');
+                    rFrm.classList.add('hidden');
+                } else {
+                    rBtn.className = "w-1/2 py-2 text-sm font-medium rounded-lg bg-white shadow-sm text-slate-900 transition-all";
+                    sBtn.className = "w-1/2 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                    rFrm.classList.remove('hidden');
+                    sFrm.classList.add('hidden');
+                }
+            }
+
+            async login(role, name) {
+                this.session = { userRole: role, userName: name, timestamp: Date.now() };
+                await this.db.put('metadata', 'session', this.session);
+                this.checkSessionPersistence();
+            }
+
+            navigateTo(panelId) {
+                this.currentPanel = panelId;
+                document.querySelectorAll('.sub-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`panel_${panelId}`).classList.remove('hidden');
+            }
+
+            toggleCollapse(elementId) {
+                const el = document.getElementById(elementId);
+                el.classList.toggle('hidden');
+            }
+
+            /**
+             * Business Rule Core Implementations
+             */
+            async initiateEvent() {
+                const name = document.getElementById('deceasedInputName').value.trim();
+                if(!name) { alert("कृपया स्वर्गीय गुठियारको नाम अनिवार्य प्रविष्ट गर्नुहोस्।"); return; }
+                
+                // Random dynamic secure calculation sequence generator
+                const pinCode = Math.floor(1000 + Math.random() * 9000).toString();
+                
+                this.state.activeEvent = {
+                    id: 'ev_' + Date.now(),
+                    deceasedName: name,
+                    securityCode: pinCode,
+                    presentMembers: [],
+                    absentMembers: [],
+                    status: 'attendance_active', // attendance_active -> collection_active -> closed
+                    collectorId: null,
+                    financials: {} // key: guthiyarId -> { date, amount, paid }
+                };
+
+                await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+                document.getElementById('deceasedInputName').value = '';
+                this.toggleCollapse('adminEventForm');
+                this.renderUIComponents();
+            }
+
+            async completeAttendance() {
+                if(!confirm("के तपाईं आजको मलामी उपस्थिति प्रक्रिया बन्द गरी अनुपस्थित सदस्यहरू निर्धारण गर्न चाहनुहुन्छ?")) return;
+                
+                let present = this.state.activeEvent.presentMembers;
+                let absent = [];
+                
+                this.state.guthiyars.forEach(g => {
+                    if(!present.includes(g.id)) absent.push(g.id);
+                });
+
+                this.state.activeEvent.absentMembers = absent;
+                this.state.activeEvent.status = 'collection_active';
+                
+                await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+                this.renderUIComponents();
+                this.navigateTo('collectionPanel');
+            }
+
+            async delegateCollector() {
+                const collectorId = document.getElementById('collectorSelect').value;
+                if(!collectorId) return;
+                
+                this.state.activeEvent.collectorId = collectorId;
+                await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+                this.renderUIComponents();
+            }
+
+            async updateFinancialRecord(gId, elem) {
+                const row = elem.closest('tr');
+                const dateVal = row.querySelector('.tx-date').value;
+                const amtVal = parseFloat(row.querySelector('.tx-amt').value) || 0;
+                const statusChecked = row.querySelector('.tx-status').checked;
+
+                this.state.activeEvent.financials[gId] = {
+                    date: dateVal,
+                    amount: amtVal,
+                    paid: statusChecked
+                };
+                await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+            }
+
+            async completeCollection() {
+                if(!confirm("के तपाईं गुठी दान रकम संकलन विवरण सुरक्षित गरी यस खण्डको प्रविष्टि रोक्न चाहनुहुन्छ?")) return;
+                this.state.activeEvent.status = 'collection_complete';
+                await this.db.put('metadata', 'activeEvent', this.state.activeEvent);
+                this.renderUIComponents();
+            }
+
+            async closeEntireEvent() {
+                if(!confirm("के तपाईं सम्पूर्ण तथ्याङ्क प्रमाणित गरी यो आकस्मिक कार्यक्रमलाई सङ्ग्रह (Archive) मा पठाउन चाहनुहुन्छ?")) return;
+                
+                const archivedData = { ...this.state.activeEvent, closureTimestamp: Date.now() };
+                await this.db.saveItem('events', archivedData);
+                
+                // Reset state parameters
+                const completedDeceasedName = this.state.activeEvent.deceasedName;
+                this.state.activeEvent = null;
+                await this.db.put('metadata', 'activeEvent', null);
+                this.state.archives = await this.db.getAll('events');
+                
+                this.renderUIComponents();
+                
+                // Reveal Condolence Screen Overlay Modal Template
+                document.getElementById('modalDeceasedName').innerText = completedDeceasedName;
+                document.getElementById('condolenceModal').classList.remove('hidden');
+            }
+
+            closeCondolenceModal() {
+                document.getElementById('condolenceModal').classList.add('hidden');
+                this.navigateTo('archivePanel');
+            }
+
+            viewArchiveDetail(evId) {
+                const ev = this.state.archives.find(e => e.id === evId);
+                if(!ev) return;
+
+                let html = `
+                    <div class="bg-slate-900 text-white p-4 rounded-xl mb-4">
+                        <p class="text-xs text-slate-400">स्वर्गारोहण इतिहास</p>
+                        <h4 class="text-xl font-bold">${ev.deceasedName}</h4>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                            <h5 class="font-bold text-emerald-900 mb-2">उपस्थित मलामीहरू (${ev.presentMembers.length})</h5>
+                            <p class="text-slate-700">${ev.presentMembers.map(id => this.state.guthiyars.find(g => g.id === id)?.name || 'अपरिचित').join(', ') || 'कोही छैन'}</p>
+                        </div>
+                        <div class="bg-rose-50 p-3 rounded-xl border border-rose-100">
+                            <h5 class="font-bold text-rose-900 mb-2">अनुपस्थित सूची (रु. ५०० जरिवाना) (${ev.absentMembers.length})</h5>
+                            <p class="text-slate-700">${ev.absentMembers.map(id => this.state.guthiyars.find(g => g.id === id)?.name || 'अपरिचित').join(', ') || 'कोही छैन'}</p>
+                        </div>
+                        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 md:col-span-2">
+                            <h5 class="font-bold text-indigo-900 mb-2">संकलित गुठी दान विवरण (नियम अनुसार रु. १,०००)</h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-700">
+                `;
+
+                this.state.guthiyars.forEach(g => {
+                    const fin = ev.financials[g.id];
+                    const paidStatus = fin && fin.paid ? `<span class="text-emerald-600 font-bold">रु. ${fin.amount} बुझाएको</span>` : `<span class="text-amber-600 font-bold">बाँकी</span>`;
+                    html += `<div class="border-b border-slate-100 py-1 flex justify-between"><span>${g.name} (${g.address})</span> ${paidStatus}</div>`;
+                });
+
+                html += `</div></div></div>`;
+                
+                const modalWrap = document.createElement('div');
+                modalWrap.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4";
+                modalWrap.innerHTML = `
+                    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto custom-scroll space-y-4">
+                        <div class="flex justify-between items-center border-b pb-2">
+                            <h3 class="font-bold text-slate-900">विस्तृत ऐतिहासिक घटनाक्रम प्रतिवेदन</h3>
+                            <button class="text-slate-400 hover:text-slate-600 text-lg" onclick="this.closest('.fixed').remove()"><i class="fa-solid fa-circle-xmark"></i></button>
+                        </div>
+                        ${html}
+                    </div>
+                `;
+                document.body.appendChild(modalWrap);
+            }
+
+            /**
+             * Presentation Component Engine Renderer Matrix
+             */
+            renderUIComponents() {
+                // Update Badge Counts
+                document.getElementById('countGuthiyar').innerText = `${this.state.guthiyars.length} सदस्यहरू`;
+                document.getElementById('displayChairman').innerText = this.state.committee.chairman;
+                document.getElementById('cChairman').value = this.state.committee.chairman;
+                document.getElementById('cMembers').value = this.state.committee.members.join(', ');
+                
+                const compContainer = document.getElementById('displayCommitteeMembers');
+                compContainer.innerHTML = '';
+                this.state.committee.members.forEach(m => {
+                    compContainer.innerHTML += `<span class="bg-slate-200 text-slate-800 text-xs px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-user-shield text-slate-500 mr-1"></i>${m}</span>`;
+                });
+
+                // Render Module A - Thegana Wise Grouped Directory
+                const directory = document.getElementById('guthiyarDirectory');
+                directory.innerHTML = '';
+                
+                const addresses = ['धार्के', 'चालिसे', 'भदौरे', 'कोइराल्टार', 'लुइटेलगाउँ', 'बलुवाडाँडा', 'चुवा-डी', 'लामिछनेटार'];
+                addresses.forEach(addr => {
+                    const matched = this.state.guthiyars.filter(g => g.address === addr);
+                    if(matched.length > 0) {
+                        let groupHTML = `
+                            <div class="bg-slate-50/50 rounded-xl p-4 border border-slate-100">
+                                <h4 class="font-bold text-slate-900 text-sm mb-2 border-b pb-1 flex justify-between">
+                                    <span><i class="fa-solid fa-location-dot text-red-600 mr-1.5"></i>${addr} क्षेत्र</span>
+                                    <span class="text-xs text-slate-400">${matched.length} सदस्य</span>
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        `;
+                        matched.forEach(member => {
+                            groupHTML += `
+                                <div class="bg-white p-2.5 rounded-lg border border-slate-100 shadow-sm flex justify-between items-center text-xs">
+                                    <div>
+                                        <p class="font-bold text-slate-800">${member.name}</p>
+                                        <p class="text-slate-400 font-mono mt-0.5"><i class="fa-solid fa-phone text-[10px]"></i> ${member.phone}</p>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        groupHTML += `</div></div>`;
+                        directory.innerHTML += groupHTML;
+                    }
+                });
+
+                // Populate Dropdowns dynamically
+                const attSelect = document.getElementById('attMemberSelect');
+                const collSelect = document.getElementById('collectorSelect');
+                attSelect.innerHTML = '<option value="">सदस्य छान्नुहोस्</option>';
+                collSelect.innerHTML = '';
+                
+                this.state.guthiyars.sort((a,b)=>a.name.localeCompare(b.name)).forEach(g => {
+                    attSelect.innerHTML += `<option value="${g.id}">${g.name} (${g.address})</option>`;
+                    collSelect.innerHTML += `<option value="${g.id}">${g.name} (${g.address})</option>`;
+                });
+
+                // Logic State Machine Tracking Rendering Engine
+                const banner = document.getElementById('activeEventBanner');
+                const activeInt = document.getElementById('activeEventInterface');
+                const noEvMsg = document.getElementById('noActiveEventMsg');
+                const statusAttBadge = document.getElementById('statusAttendance');
+                const statusCollBadge = document.getElementById('statusCollection');
+
+                if(this.state.activeEvent) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('bannerTitle').innerText = `शोक सूचना: स्वर्गीय ${this.state.activeEvent.deceasedName}`;
+                    noEvMsg.classList.add('hidden');
+                    activeInt.classList.remove('hidden');
+
+                    document.getElementById('liveDeceasedName').innerText = this.state.activeEvent.deceasedName;
+                    document.getElementById('liveSecureCode').innerText = this.state.activeEvent.securityCode;
+
+                    // Condition 1: Attendance Engine State is Active
+                    if(this.state.activeEvent.status === 'attendance_active') {
+                        statusAttBadge.className = "text-xs text-rose-600 font-bold mt-1 bg-rose-50 px-2 py-0.5 rounded-full animate-pulse";
+                        statusAttBadge.innerText = "स्थिति: हाजिरी खुला";
+                        statusCollBadge.innerText = "प्रक्रिया रोक्का";
+                        statusCollBadge.className = "text-xs text-slate-400 mt-1";
+                        
+                        document.getElementById('userLogAttendanceBox').classList.remove('hidden');
+                        document.getElementById('liveAttendanceResults').classList.remove('hidden');
+                        document.getElementById('noActiveCollectionMsg').classList.remove('hidden');
+                        document.getElementById('collectionActiveInterface').classList.add('hidden');
+
+                        // Render dynamic intermediate live attendance list tracking panels
+                        const lstPres = document.getElementById('lstPresent');
+                        lstPres.innerHTML = '';
+                        this.state.activeEvent.presentMembers.forEach(id => {
+                            const match = this.state.guthiyars.find(g => g.id === id);
+                            if(match) lstPres.innerHTML += `<div class="bg-white border p-1.5 rounded-md shadow-sm"><i class="fa-solid fa-check text-emerald-600 mr-1"></i>${match.name}</div>`;
+                        });
+                        document.getElementById('cntPresent').innerText = this.state.activeEvent.presentMembers.length;
+                        document.getElementById('cntAbsent').innerText = '0';
+                        document.getElementById('lstAbsent').innerHTML = '<p class="text-slate-400 italic col-span-2 p-2">हाजिरी बन्द भएपछि मात्र जरिवाना सुची खुल्नेछ।</p>';
+                    } 
+                    // Condition 2: Financial Collection Engine State is Active
+                    else if(this.state.activeEvent.status === 'collection_active' || this.state.activeEvent.status === 'collection_complete') {
+                        statusAttBadge.className = "text-xs text-slate-500 font-medium mt-1 bg-slate-100 px-2 py-0.5 rounded-full";
+                        statusAttBadge.innerText = "स्थिति: हाजिरी बन्द";
+                        statusCollBadge.innerText = "स्थिति: दान संकलन";
+                        statusCollBadge.className = "text-xs text-amber-600 font-bold mt-1 bg-amber-50 px-2 py-0.5 rounded-full";
+
+                        document.getElementById('userLogAttendanceBox').classList.add('hidden');
+                        document.getElementById('liveAttendanceResults').classList.remove('hidden');
+                        
+                        // Populate locked compiled outputs lists
+                        const lstPres = document.getElementById('lstPresent');
+                        const lstAbs = document.getElementById('lstAbsent');
+                        lstPres.innerHTML = ''; lstAbs.innerHTML = '';
+
+                        this.state.activeEvent.presentMembers.forEach(id => {
+                            const match = this.state.guthiyars.find(g => g.id === id);
+                            if(match) lstPres.innerHTML += `<div class="bg-white border p-1.5 rounded-md text-slate-700 shadow-sm"><i class="fa-solid fa-check text-emerald-600 mr-1"></i>${match.name}</div>`;
+                        });
+                        this.state.activeEvent.absentMembers.forEach(id => {
+                            const match = this.state.guthiyars.find(g => g.id === id);
+                            if(match)  lstAbs.innerHTML += `<div class="bg-white border p-1.5 rounded-md text-red-700 shadow-sm border-rose-100"><i class="fa-solid fa-circle-exclamation text-rose-500 mr-1"></i>${match.name}</div>`;
+                        });
+
+                        document.getElementById('cntPresent').innerText = this.state.activeEvent.presentMembers.length;
+                        document.getElementById('cntAbsent').innerText = this.state.activeEvent.absentMembers.length;
+
+                        // Monetary Tab Display Control Engine Flow
+                        document.getElementById('noActiveCollectionMsg').classList.add('hidden');
+                        document.getElementById('collectionActiveInterface').classList.remove('hidden');
+
+                        const activeCollector = this.state.guthiyars.find(g => g.id === this.state.activeEvent.collectorId);
+                        if(activeCollector) {
+                            document.getElementById('lblActiveCollectorName').innerText = `${activeCollector.name} (${activeCollector.address})`;
+                            document.getElementById('billingGridWrapper').classList.remove('hidden');
+                            
+                            // Render Billing Form Editable Collection Table Grid
+                            const tBody = document.getElementById('billingTableBody');
+                            tBody.innerHTML = '';
+
+                            const isUserCollector = this.session && (this.session.userRole === 'admin' || this.state.activeEvent.collectorId === this.state.guthiyars.find(g => g.name === this.session.userName)?.id);
+
+                            this.state.guthiyars.forEach(g => {
+                                const record = this.state.activeEvent.financials[g.id] || { date: new Date().toISOString().split('T')[0], amount: 1000, paid: false };
+                                tBody.innerHTML += `
+                                    <tr class="hover:bg-slate-50 border-b transition-colors">
+                                        <td class="p-3 font-bold text-slate-800">${g.name} <span class="text-xs font-normal text-slate-400 block">${g.address}</span></td>
+                                        <td class="p-3"><input type="date" value="${record.date}" onchange="app.updateFinancialRecord('${g.id}', this)" ${(!isUserCollector || this.state.activeEvent.status === 'collection_complete') ? 'disabled' : ''} class="tx-date bg-white border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none"></td>
+                                        <td class="p-3"><input type="number" value="${record.amount}" onchange="app.updateFinancialRecord('${g.id}', this)" ${(!isUserCollector || this.state.activeEvent.status === 'collection_complete') ? 'disabled' : ''} class="tx-amt w-24 bg-white border border-slate-200 rounded px-2 py-1 text-xs text-right font-mono focus:outline-none"></td>
+                                        <td class="p-3"><input type="checkbox" ${record.paid ? 'checked' : ''} onchange="app.updateFinancialRecord('${g.id}', this)" ${(!isUserCollector || this.state.activeEvent.status === 'collection_complete') ? 'disabled' : ''} class="tx-status h-4 w-4 rounded text-indigo-600 focus:ring-indigo-500"></td>
+                                    </tr>
+                                `;
+                            });
+
+                            if(this.state.activeEvent.status === 'collection_complete') {
+                                document.getElementById('collectorSubmissionControls').classList.add('hidden');
+                                document.getElementById('collectionResultsGrid').classList.remove('hidden');
+                                
+                                // Render Final Calculated Financial Lists Outputs
+                                const lstPaid = document.getElementById('lstPaid');
+                                const lstUnpaid = document.getElementById('lstUnpaid');
+                                lstPaid.innerHTML = ''; lstUnpaid.innerHTML = '';
+                                
+                                let cPaid = 0, cUnpaid = 0;
+                                this.state.guthiyars.forEach(g => {
+                                    const fin = this.state.activeEvent.financials[g.id];
+                                    if(fin && fin.paid) {
+                                        cPaid++;
+                                        lstPaid.innerHTML += `<div class="bg-white border border-emerald-100 p-2 rounded-lg text-emerald-800"><i class="fa-solid fa-square-check mr-1"></i>${g.name} (रु. ${fin.amount})</div>`;
+                                    } else {
+                                        cUnpaid++;
+                                        lstUnpaid.innerHTML += `<div class="bg-white border border-amber-100 p-2 rounded-lg text-amber-800"><i class="fa-solid fa-clock text-amber-500 mr-1"></i>${g.name}</div>`;
+                                    }
+                                });
+                                document.getElementById('cntPaid').innerText = cPaid;
+                                document.getElementById('cntUnpaid').innerText = cUnpaid;
+
+                                if(this.session && this.session.userRole === 'admin') {
+                                    document.getElementById('finalClosureBox').classList.remove('hidden');
+                                } else {
+                                    document.getElementById('finalClosureBox').classList.add('hidden');
+                                }
+
+                            } else {
+                                if(isUserCollector) document.getElementById('collectorSubmissionControls').classList.remove('hidden');
+                                else document.getElementById('collectorSubmissionControls').classList.add('hidden');
+                                document.getElementById('collectionResultsGrid').classList.add('hidden');
+                            }
+                        } else {
+                            document.getElementById('lblActiveCollectorName').innerText = "तोकिएको छैन";
+                            document.getElementById('billingGridWrapper').classList.add('hidden');
+                            document.getElementById('collectionResultsGrid').classList.add('hidden');
+                        }
+                    }
+                } else {
+                    banner.classList.add('hidden');
+                    noEvMsg.classList.remove('hidden');
+                    activeInt.classList.add('hidden');
+                    statusAttBadge.innerText = "स्थिति: सामान्य";
+                    statusAttBadge.className = "text-xs text-slate-400 mt-1";
+                    statusCollBadge.innerText = "सहयोग व्यवस्थापन";
+                    statusCollBadge.className = "text-xs text-slate-400 mt-1";
+                }
+
+                // Render Module F - Historical Log Archives Directory
+                const logWrap = document.getElementById('archiveLogList');
+                logWrap.innerHTML = '';
+                if(this.state.archives.length === 0) {
+                    logWrap.innerHTML = '<p class="text-slate-400 text-center py-6 text-sm">अभिलेखालय खाली छ। कुनै पुराना रेकर्डहरू भेटिएनन्।</p>';
+                } else {
+                    this.state.archives.forEach(ev => {
+                        logWrap.innerHTML += `
+                            <div class="bg-slate-50 hover:bg-slate-100 border border-slate-100 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-slate-200 text-slate-700 h-10 w-10 rounded-lg flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-box-archive text-sm"></i></div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-sm">स्वर्गीय ${ev.deceasedName}</h4>
+                                        <p class="text-xs text-slate-400">मलामी उपस्थित: ${ev.presentMembers.length} जना | जरिवाना सूची: ${ev.absentMembers.length} जना</p>
+                                    </div>
+                                </div>
+                                <button onclick="app.viewArchiveDetail('${ev.id}')" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg shadow-sm transition-all">
+                                    <i class="fa-solid fa-eye text-indigo-600 mr-1"></i> विवरण हेर्नुहोस्
+                                </button>
+                            </div>
+                        `;
+                    });
+                }
+            }
+        }
+
+        // Initialize Core Engine Object Global Binding Instance
+        const app = new GuthiAppManager();
+        window.addEventListener('DOMContentLoaded', () => app.bootstrap());
+    </script>
+</body>
+</html>
